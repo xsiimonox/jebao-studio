@@ -1,6 +1,6 @@
 # Jebao Studio
 
-Home-Assistant-Integration mit eigener Seitenleiste für Jebao/Jecod-Pumpen aus der **Jebao Aqua App**. Schwerpunkt: Strömungspumpen, insbesondere MLW über WLAN. Version **0.2.4, experimentell**.
+Home-Assistant-Integration mit eigener Seitenleiste für Jebao/Jecod-Pumpen aus der **Jebao Aqua App**. Schwerpunkt: Strömungspumpen, insbesondere MLW über WLAN. Version **0.5.0, experimentell**.
 
 <p align="center"><img src="custom_components/jebao_studio/brand-logo.png" alt="Jebao Studio Logo" width="180"></p>
 
@@ -88,3 +88,7 @@ Für die Oberflächenvorschau `python3 -m http.server 8765 --bind 127.0.0.1` sta
 ## Herkunft
 
 Der WLAN-/Cloud-Unterbau und die Produktdefinitionen basieren auf dem MIT-lizenzierten [Jebao Aqua von chrisc123](https://github.com/chrisc123/jebao_aqua-homeassistant). Die separate Integration ist nicht erforderlich. Eigene Domain: `jebao_studio`. [Herkunft, Lizenzen und Änderungen](NOTICE.md).
+
+## Aquarium Design 0.5.0
+
+Diese Version verwendet die gemeinsame Aquarium-Designsprache 0.2.0 mit Hell-/Dunkelmodus, türkisem Akzent, einheitlichen Karten und mindestens 44 Pixel hohen Standardbedienelementen. Die Gestaltung ist im Paket enthalten; kein Zugriff auf eine zentrale Website ist erforderlich. Vorhandene Gerätefunktionen und Freigabegrenzen gelten weiter. Nach dem Update Home Assistant vollständig neu starten und die Ansicht neu laden. ESP-Oberflächen benötigen die zugehörige neue Firmware; ein HA-Update flasht keinen ESP automatisch.
