@@ -1,6 +1,7 @@
 """Native entity lifecycle, services, config flows and Studio on HA 2026.10.4."""
 import inspect
 import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -171,7 +172,8 @@ async def test_actual_panel_registration_is_admin_only_and_idempotent(hass):
     panel = hass.data[frontend.DATA_PANELS]['jebao-studio']
     assert panel.require_admin is True
     assert panel.sidebar_title == 'Jebao Studio'
-    assert panel.config['_panel_custom']['module_url'].endswith('?v=0.4.4')
+    version = json.loads((Path(integration.__file__).parent / 'manifest.json').read_text())['version']
+    assert panel.config['_panel_custom']['module_url'].endswith(f'?v={version}')
     hass.http.async_register_static_paths.assert_awaited_once()
     async_remove_studio_panel(hass)
     assert 'jebao-studio' not in hass.data[frontend.DATA_PANELS]
