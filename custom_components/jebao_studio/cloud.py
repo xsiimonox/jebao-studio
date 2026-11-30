@@ -25,6 +25,7 @@ from .const import (
     GIZWITS_API_URLS,
     GIZWITS_APP_ID,
 )
+from .gizwits_cloud import API_BASE_URLS, GizwitsCloudClient, GizwitsError
 from .gizwits_lan.device_status import DeviceStatus
 from .hub import async_load_product_attrs, get_device_config_for_product_key
 
@@ -91,7 +92,12 @@ class GizwitsCloudApi:
         """Initialize the API client for a region."""
         self._session = async_get_clientsession(hass)
         self._urls = GIZWITS_API_URLS[region]
-        self._token = token
+        # Shared Gizwits client (same as CaperPlus): verified TLS context that
+        # also works with api.gizwits.com (cn region), uniform error handling.
+        self._client = GizwitsCloudClient(
+            self._session, GIZWITS_APP_ID, api_base=API_BASE_URLS[region],
+            token=token, timeout=CLOUD_TIMEOUT,
+        )
         self._email = email
         self._password = password
         self._last_reauth = 0.0
@@ -99,18 +105,11 @@ class GizwitsCloudApi:
     @property
     def token(self) -> str | None:
         """Return the current user token."""
-        return self._token
+        return self._client.token
 
     def set_token(self, token: str) -> None:
         """Set the user token for subsequent requests."""
-        self._token = token
-
-    def _auth_headers(self) -> dict[str, str]:
-        return {
-            "X-Gizwits-User-token": self._token or "",
-            "X-Gizwits-Application-Id": GIZWITS_APP_ID,
-            "Accept": "application/json",
-        }
+        self._client.token = token
 
     async def async_login(
         self, email: str | None = None, password: str | None = None
@@ -140,6 +139,7 @@ class GizwitsCloudApi:
                 json=payload,
                 headers=headers,
                 timeout=CLOUD_TIMEOUT,
+                ssl=await self._client.async_ssl_context(),
             ) as response:
                 body = await response.text()
         except Exception as exc:
@@ -163,7 +163,7 @@ class GizwitsCloudApi:
             _LOGGER.error("No userToken in Gizwits login response")
             return None, "invalid_response"
 
-        self._token = token
+        self._client.token = token
         return token, None
 
     async def async_maybe_reauth(self) -> bool:
@@ -183,21 +183,11 @@ class GizwitsCloudApi:
 
     async def _get_json(self, url: str) -> dict | None:
         try:
-            async with self._session.get(
-                url, headers=self._auth_headers(), timeout=CLOUD_TIMEOUT
-            ) as response:
-                body = await response.text()
-                if response.status != 200:
-                    _LOGGER.debug(
-                        "Gizwits API GET %s failed: HTTP %s",
-                        url,
-                        response.status,
-                    )
-                    return None
-                return json.loads(body)
-        except Exception as exc:
-            _LOGGER.debug("Gizwits API GET %s error: %s", url, exc)
+            data = await self._client.async_request("GET", url)
+        except GizwitsError as exc:
+            _LOGGER.debug("Gizwits API GET %s failed: %s", url, exc)
             return None
+        return data if isinstance(data, dict) else {"devices": data}
 
     async def async_get_devices(self) -> dict | None:
         """Return the account's device bindings."""
@@ -211,27 +201,12 @@ class GizwitsCloudApi:
 
     async def async_control_device(self, did: str, attributes: dict) -> bool:
         """Send a control command to a device; return True on success."""
-        url = self._urls["CONTROL_URL"].format(device_id=did)
-        headers = self._auth_headers() | {"Content-Type": "application/json"}
         try:
-            async with self._session.post(
-                url,
-                json={"attrs": attributes},
-                headers=headers,
-                timeout=CLOUD_TIMEOUT,
-            ) as response:
-                body = await response.text()
-                if response.status != 200:
-                    _LOGGER.error(
-                        "Gizwits control command for %s failed: HTTP %s",
-                        did,
-                        response.status,
-                    )
-                    return False
-                return True
-        except Exception as exc:
-            _LOGGER.error("Error sending Gizwits control command for %s: %s", did, exc)
+            await self._client.async_control(did, attributes)
+        except GizwitsError as exc:
+            _LOGGER.error("Gizwits control command for %s failed: %s", did, exc)
             return False
+        return True
 
 
 class JebaoCloudDevice:
