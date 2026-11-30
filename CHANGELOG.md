@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unreleased
+
+- Cloud-Modus nutzt das gemeinsame Modul `gizwits_cloud.py` (identisch mit CaperPlus): geprüfter TLS-Kontext, der auch mit `api.gizwits.com` (Region cn) funktioniert, und einheitliche Fehlerbehandlung. Login unverändert.
+
 ## 0.5.0
 
 - Gemeinsame Aquarium-Designsprache 0.2.0: Türkis, einheitliche Karten, Typografie, Bedienelemente und Tastaturfokus.
