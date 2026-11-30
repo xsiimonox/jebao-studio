@@ -13,9 +13,9 @@
     "panel_custom"
   ],
   "documentation": "https://github.com/xsiimonox/jebao-studio",
-  "iot_class": "local_push",
-  "requirements": [],
-  "version": "0.5.0",
   "integration_type": "hub",
-  "issue_tracker": "https://github.com/xsiimonox/jebao-studio/issues"
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/xsiimonox/jebao-studio/issues",
+  "requirements": [],
+  "version": "0.5.0"
 }
