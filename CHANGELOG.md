@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Cloud-Modus nutzt das gemeinsame Modul `gizwits_cloud.py` (identisch mit CaperPlus): geprüfter TLS-Kontext, der auch mit `api.gizwits.com` (Region cn) funktioniert, und einheitliche Fehlerbehandlung. Login unverändert.
+- Cloud-Fehler nennen zusätzlich den Gizwits-Fehlercode und -text (gemeinsames Modul, identisch mit CaperPlus 0.4.1).
 
 ## 0.5.0
 
